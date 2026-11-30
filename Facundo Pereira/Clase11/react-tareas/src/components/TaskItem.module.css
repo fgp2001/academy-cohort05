@@ -94,3 +94,42 @@
 .compact .task-item__title {
     color: var(--color-primary);
 }
+
+.task-item__error {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid #EBCACA;
+    border-radius: 8px;
+    background-color: #FDF1F1;
+    color: #A83232;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.task-item__delete-confirm {
+    grid-column: 1 / -1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border-radius: 8px;
+    background-color: #F8F5F1;
+}
+
+.task-item__delete-confirm p {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.task-item__delete-confirm button {
+    max-width: 100%;
+}

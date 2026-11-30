@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getTasks } from "../api.js";
+import { getTasks, createTask, updateTask as updateTaskApi, deleteTask as deleteTaskApi } from "../api.js";
 
 export default function useTasks() {
     const [tasks, setTasks] = useState([]);
@@ -33,11 +33,19 @@ export default function useTasks() {
         return () => controller.abort();
     }, [reloadKey]);
 
-    const toggleTask = (id) => {
+    const toggleTask = async (id) => {
+        const task = tasks.find((task) => task.id === id);
+
+        if (!task) return;
+
+        const updatedTask = await updateTaskApi(id, {
+            completed: !task.completed
+        });
+
         setTasks((prevTasks) =>
             prevTasks.map((task) =>
                 task.id === id
-                    ? { ...task, completed: !task.completed }
+                    ? { ...task, ...updatedTask }
                     : task
             )
         );
@@ -47,26 +55,34 @@ export default function useTasks() {
         setReloadKey((prev) => prev + 1);
     };
 
-    const addTask = ({ title, description }) => {
-        setTasks((prevTasks) => [
-            ...prevTasks,
-            {
-                id: Date.now(),
-                title,
-                completed: false,
-                ...(description ? { description } : {})
-            }
-        ]);
+    const addTask = async (draft) => {
+        const newTask = await createTask(draft);
+
+        setTasks((prevTasks) => [...prevTasks, newTask]);
+
+        return newTask;
     };
 
-    const updateTask = (id, updatedData) => {
-     setTasks((prevTasks) =>
-        prevTasks.map((task) =>
-            task.id === id
-                ? { ...task, ...updatedData }
-                : task
-        )
-    );
+    const updateTask = async (id, changes) => {
+        const updatedTask = await updateTaskApi(id, changes);
+
+        setTasks((prevTasks) =>
+            prevTasks.map((task) =>
+                task.id === id
+                    ? { ...task, ...updatedTask }
+                    : task
+            )
+        );
+
+        return updatedTask;
+    };
+
+    const removeTask = async (id) => {
+        await deleteTaskApi(id);
+
+        setTasks((prevTasks) =>
+            prevTasks.filter((task) => task.id !== id)
+        );
     };
 
     return {
@@ -77,5 +93,6 @@ export default function useTasks() {
         reload,
         addTask,
         updateTask,
+        removeTask,
     };
 }
