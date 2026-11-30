@@ -4,7 +4,8 @@ export default function TaskItem({
     task,
     label = "Tarea",
     variant = "default",
-    onToggleTask
+    onToggleTask,
+    onEdit
 }) {
     return (
         <div
@@ -30,6 +31,14 @@ export default function TaskItem({
                 {task.completed ? "Marcar como pendiente" : "Completar tarea"}
             </button>
 
+            <button
+                type="button"
+                onClick={() => onEdit(task)}
+                aria-label={`Editar tarea: ${task.title}`}
+            >
+                Editar
+            </button>
+            
             <details className={styles["task-item__details"]}>
                 <summary>Detalle</summary>
                 <p>{task.description || task.title}</p>
