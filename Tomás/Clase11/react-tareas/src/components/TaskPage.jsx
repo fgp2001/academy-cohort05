@@ -16,7 +16,7 @@ const FILTERS = [
 ];
 
 export default function TaskPage({ titulo, subtitulo, conAyuda }) {
-  const { tasks, loading, error, reload, toggleTask, addTask, editTask } = useTasks();
+  const { tasks, loading, error, reload, toggleTask, addTask, editTask, removeTask } = useTasks();
   const [seconds, setSeconds] = useState(0);
   const [filter, setFilter] = useState("all"); // "all" | "pending" | "done"
   const [query, setQuery] = useState("");
@@ -30,18 +30,23 @@ export default function TaskPage({ titulo, subtitulo, conAyuda }) {
     return () => clearInterval(id);
   }, []);
 
-  function handleToggle(id) {
-    toggleTask(id);
+  async function handleToggle(id) {
+    await toggleTask(id);
     setSeconds(0);
   }
 
-  function handleSave(data) {
+  async function handleSave(data) {
     if (editingTask) {
-      editTask(editingTask.id, data);
+      await editTask(editingTask.id, data);
       setEditingTask(null);
     } else {
-      addTask(data);
+      await addTask(data);
     }
+  }
+
+  async function handleRemove(id) {
+    await removeTask(id);
+    if (editingTask?.id === id) setEditingTask(null);
   }
 
   function clearFilters() {
@@ -109,7 +114,7 @@ export default function TaskPage({ titulo, subtitulo, conAyuda }) {
         <div className="task-page__lists">
           <Panel title="Tarea destacada">
             {destacada ? (
-              <TaskItem task={destacada} variant="compact" onToggle={handleToggle} onEdit={setEditingTask} />
+              <TaskItem task={destacada} variant="compact" onToggle={handleToggle} onEdit={setEditingTask} onRemove={handleRemove} />
             ) : (
               <p>No hay tareas pendientes.</p>
             )}
@@ -164,7 +169,7 @@ export default function TaskPage({ titulo, subtitulo, conAyuda }) {
                 <button type="button" onClick={clearFilters}>Limpiar filtros</button>
               </div>
             ) : (
-              <TaskList tasks={visibleTasks} onToggle={handleToggle} onEdit={setEditingTask} />
+              <TaskList tasks={visibleTasks} onToggle={handleToggle} onEdit={setEditingTask} onRemove={handleRemove} />
             )}
           </Panel>
           {/* <Panel title="Pendientes">

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getTasks } from "../api";
+import { getTasks, createTask, updateTask, deleteTask } from "../api";
 
 export function useTasks() {
   const [tasks, setTasks] = useState([]);
@@ -28,31 +28,26 @@ export function useTasks() {
     setAttempt((a) => a + 1);
   }
 
-  function toggleTask(id) {
-    setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
-    );
+  async function addTask(draft) {
+    const created = await createTask(draft);
+    setTasks((prev) => [...prev, created]);
   }
 
-  function addTask({ title, description }) {
-    setTasks((prev) => [
-      ...prev,
-      {
-        id: Date.now(), // temporal
-        title,
-        completed: false,
-        ...(description && { description }),
-      },
-    ]);
+  async function toggleTask(id) {
+    const task = tasks.find((t) => t.id === id);
+    const updated = await updateTask(id, { completed: !task.completed });
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...updated } : t)));
   }
 
-  function editTask(id, { title, description }) {
-  setTasks((prev) =>
-    prev.map((t) =>
-      t.id === id ? { ...t, title, description: description || undefined } : t
-    )
-  );
-}
+  async function editTask(id, { title, description }) {
+    const updated = await updateTask(id, { title, description: description || undefined });
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...updated } : t)));
+  }
 
-  return { tasks, loading, error, reload, toggleTask, addTask, editTask };
+  async function removeTask(id) {
+    await deleteTask(id);
+    setTasks((prev) => prev.filter((t) => t.id !== id));
+  }
+
+  return { tasks, loading, error, reload, toggleTask, addTask, editTask, removeTask };
 }

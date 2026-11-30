@@ -1,6 +1,36 @@
+import { useState } from "react";
 import styles from "./TaskItem.module.css";
 
-export default function TaskItem({ task, onToggle, onEdit, variant = "default" }) {
+export default function TaskItem({ task, onToggle, onEdit, onRemove, variant = "default" }) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState("");
+  const [confirming, setConfirming] = useState(false);
+
+  async function handleToggle() {
+    setBusy(true);
+    setFailed("");
+    try {
+      await onToggle(task.id);
+    } catch {
+      setFailed("No se pudo actualizar. Probá de nuevo.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDelete() {
+    setBusy(true);
+    setFailed("");
+    try {
+      await onRemove(task.id);
+    } catch {
+      setFailed("No se pudo borrar. Probá de nuevo.");
+      setConfirming(false);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const className = [
     styles.item,
     task.completed && styles.completed,
@@ -14,13 +44,41 @@ export default function TaskItem({ task, onToggle, onEdit, variant = "default" }
       <div className={styles.row}>
         <span className={styles.title}>{task.title}</span>
         <span className={styles.status}>{task.completed ? "Completada" : "Pendiente"}</span>
-        <button type="button" className={styles.button} onClick={() => onToggle(task.id)}>
-          {task.completed ? "Marcar pendiente" : "Completar"}
-        </button>
-        <button type="button" className={styles.button} onClick={() => onEdit(task)}>
-          Editar
-        </button>
+
+        {!confirming && (
+          <>
+            <button type="button" className={styles.button} onClick={handleToggle} disabled={busy}>
+              {busy ? "Guardando…" : task.completed ? "Marcar pendiente" : "Completar"}
+            </button>
+            <button type="button" className={styles.button} onClick={() => onEdit(task)} disabled={busy}>
+              Editar
+            </button>
+            <button type="button" className={styles.button} onClick={() => setConfirming(true)} disabled={busy}>
+              Borrar
+            </button>
+          </>
+        )}
       </div>
+
+      {confirming && (
+        <div className={styles.confirm}>
+          <p>¿Borrar «{task.title}»?</p>
+          <button type="button" className={styles.button} onClick={handleDelete} disabled={busy}>
+            {busy ? "Borrando…" : "Sí, borrar"}
+          </button>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => setConfirming(false)}
+            disabled={busy}
+            autoFocus
+          >
+            Cancelar
+          </button>
+        </div>
+      )}
+
+      {failed && <p className={styles.error} role="alert">{failed}</p>}
 
       {task.description && (
         <details className={styles.details}>

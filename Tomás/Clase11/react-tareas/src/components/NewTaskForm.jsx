@@ -11,10 +11,11 @@ export default function NewTaskForm({
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(initialDescription);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   const inputRef = useRef(null);
   const id = useId();
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     const clean = title.trim();
@@ -24,13 +25,19 @@ export default function NewTaskForm({
       return;
     }
 
-    onSave({ title: clean, description: description.trim() });
-
-    if (!isEdit) {
-      setTitle("");
-      setDescription("");
-      setError("");
-      inputRef.current.focus();
+    setSaving(true);
+    setError("");
+    try {
+      await onSave({ title: clean, description: description.trim() });
+      if (!isEdit) {
+        setTitle("");
+        setDescription("");
+      }
+    } catch {
+      setError("No pudimos guardar la tarea. Probá de nuevo.");
+    } finally {
+      setSaving(false);
+      inputRef.current?.focus();
     }
   }
 
@@ -52,7 +59,7 @@ export default function NewTaskForm({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
       />
-      {error && <p id={`${id}-error`} className={styles.error}>{error}</p>}
+      {error && <p id={`${id}-error`} className={styles.error} role="alert">{error}</p>}
 
       <label htmlFor={`${id}-description`} className={styles.label}>Descripción (opcional)</label>
       <textarea
@@ -64,11 +71,11 @@ export default function NewTaskForm({
       />
 
       <div className={styles.actions}>
-        <button type="submit" className={styles.button}>
-          {isEdit ? "Guardar cambios" : "Agregar tarea"}
+        <button type="submit" className={styles.button} disabled={saving}>
+          {saving ? "Guardando…" : isEdit ? "Guardar cambios" : "Agregar tarea"}
         </button>
         {isEdit && (
-          <button type="button" className={styles.button} onClick={onCancel}>
+          <button type="button" className={styles.button} onClick={onCancel} disabled={saving}>
             Cancelar
           </button>
         )}
