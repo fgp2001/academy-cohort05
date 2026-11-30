@@ -1,7 +1,7 @@
 import TaskItem from "./TaskItem";
 import "./TaskList.css";
 
-export default function TaskList({ tasks, onToggleTask }) {
+export default function TaskList({ tasks, onToggleTask, onEdit }) {
     return (
         <div>
             {tasks.map((task) => (
@@ -9,6 +9,7 @@ export default function TaskList({ tasks, onToggleTask }) {
                     key={task.id}
                     task={task}
                     onToggleTask={onToggleTask}
+                    onEdit = {onEdit}
                 />
             ))}
         </div>

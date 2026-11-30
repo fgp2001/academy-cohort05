@@ -9,7 +9,9 @@
     border-radius: 10px;
     background-color: var(--color-surface);
     transition: background-color 0.2s ease,
-                border-color 0.2s ease;
+        border-color 0.2s ease;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .task-item:hover {

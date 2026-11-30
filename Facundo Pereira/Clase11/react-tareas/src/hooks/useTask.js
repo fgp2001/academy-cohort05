@@ -47,11 +47,35 @@ export default function useTasks() {
         setReloadKey((prev) => prev + 1);
     };
 
+    const addTask = ({ title, description }) => {
+        setTasks((prevTasks) => [
+            ...prevTasks,
+            {
+                id: Date.now(),
+                title,
+                completed: false,
+                ...(description ? { description } : {})
+            }
+        ]);
+    };
+
+    const updateTask = (id, updatedData) => {
+     setTasks((prevTasks) =>
+        prevTasks.map((task) =>
+            task.id === id
+                ? { ...task, ...updatedData }
+                : task
+        )
+    );
+    };
+
     return {
         tasks,
         loading,
         error,
         toggleTask,
-        reload
+        reload,
+        addTask,
+        updateTask,
     };
 }
