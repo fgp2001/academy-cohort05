@@ -9,7 +9,7 @@ import NewTaskForm from "./NewTaskForm.jsx";
 
 export default function TaskPage({ titulo, conAyuda }) {
 
-    const { tasks, loading, error, toggleTask, reload, addTask, updateTask } = useTasks();
+    const { tasks, loading, error, toggleTask, reload, addTask, updateTask, removeTask } = useTasks();
     const [filter, setFilter] = useState("all");
     const [search, setSearch] = useState("");
     const [seconds, setSeconds] = useState(0);
@@ -62,8 +62,8 @@ export default function TaskPage({ titulo, conAyuda }) {
                         initialTitle={editingTask.title}
                         initialDescription={editingTask.description || ""}
                         submitLabel="Guardar cambios"
-                        onSubmit={(data) => {
-                            updateTask(editingTask.id, data);
+                        onSubmit={async (data) => {
+                            await updateTask(editingTask.id, data);
                             setEditingTask(null);
                         }}
                         onCancel={() => setEditingTask(null)}
@@ -129,6 +129,7 @@ export default function TaskPage({ titulo, conAyuda }) {
                                 tasks={filteredTasks}
                                 onToggleTask={toggleTask}
                                 onEdit={setEditingTask}
+                                onDelete={removeTask}
                             />
                         )}
                     </>

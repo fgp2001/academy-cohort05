@@ -1,3 +1,4 @@
+import { useState } from "react";
 import styles from "./TaskItem.module.css";
 
 export default function TaskItem({
@@ -5,8 +6,44 @@ export default function TaskItem({
     label = "Tarea",
     variant = "default",
     onToggleTask,
-    onEdit
+    onEdit,
+    onDelete
 }) {
+
+    const [isToggling, setIsToggling] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [error, setError] = useState("");
+
+    const handleToggle = async () => {
+        setIsToggling(true);
+        setError("");
+
+        try {
+            await onToggleTask(task.id);
+        } catch (err) {
+            setError(err.message || "No se pudo actualizar la tarea.");
+        } finally {
+            setIsToggling(false);
+        }
+    };
+
+    const handleDelete = async () => {
+        setIsDeleting(true);
+        setError("");
+
+        try {
+            await onDelete(task.id);
+        } catch (err) {
+            setError(err.message || "No se pudo eliminar la tarea.");
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
+    const isBusy = isToggling || isDeleting;
+
+
     return (
         <div
             className={`
@@ -25,20 +62,65 @@ export default function TaskItem({
 
             <button
                 type="button"
-                onClick={() => onToggleTask(task.id)}
+                onClick={handleToggle}
+                disabled={isBusy}
                 aria-pressed={task.completed}
             >
-                {task.completed ? "Marcar como pendiente" : "Completar tarea"}
+                {isToggling
+                    ? "Actualizando..."
+                    : task.completed
+                        ? "Marcar como pendiente"
+                        : "Completar tarea"}
             </button>
 
             <button
                 type="button"
                 onClick={() => onEdit(task)}
+                disabled={isBusy}
                 aria-label={`Editar tarea: ${task.title}`}
             >
                 Editar
             </button>
-            
+
+            {!confirmDelete ? (
+                <button
+                    type="button"
+                    onClick={() => {
+                        setError("");
+                        setConfirmDelete(true);
+                    }}
+                    disabled={isBusy}
+                >
+                    Eliminar
+                </button>
+            ) : (
+                <div className={styles["task-item__delete-confirm"]}>
+                    <p>¿Seguro que querés eliminar esta tarea?</p>
+
+                    <button
+                        type="button"
+                        onClick={handleDelete}
+                        disabled={isBusy}
+                    >
+                        {isDeleting ? "Eliminando..." : "Sí, eliminar"}
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setConfirmDelete(false)}
+                        disabled={isBusy}
+                    >
+                        Cancelar
+                    </button>
+                </div>
+            )}
+
+            {error && (
+                <p className={styles["task-item__error"]} role="alert">
+                    {error}
+                </p>
+            )}
+
             <details className={styles["task-item__details"]}>
                 <summary>Detalle</summary>
                 <p>{task.description || task.title}</p>
