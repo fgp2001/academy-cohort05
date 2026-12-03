@@ -5,6 +5,7 @@ export default function TaskItem({ task, onToggle, onEdit, onRemove, variant = "
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const isPending = Boolean(task.pending);
 
   async function handleToggle() {
     setBusy(true);
@@ -34,6 +35,7 @@ export default function TaskItem({ task, onToggle, onEdit, onRemove, variant = "
   const className = [
     styles.item,
     task.completed && styles.completed,
+    isPending && styles.pending,
     variant === "compact" && styles.compact
   ]
     .filter(Boolean)
@@ -43,17 +45,19 @@ export default function TaskItem({ task, onToggle, onEdit, onRemove, variant = "
     <div className={className}>
       <div className={styles.row}>
         <span className={styles.title}>{task.title}</span>
-        <span className={styles.status}>{task.completed ? "Completada" : "Pendiente"}</span>
+        <span className={styles.status}>
+          {isPending ? "Guardando…" : task.completed ? "Completada" : "Pendiente"}
+        </span>
 
         {!confirming && (
           <>
-            <button type="button" className={styles.button} onClick={handleToggle} disabled={busy}>
+            <button type="button" className={styles.button} onClick={handleToggle} disabled={busy || isPending}>
               {busy ? "Guardando…" : task.completed ? "Marcar pendiente" : "Completar"}
             </button>
-            <button type="button" className={styles.button} onClick={() => onEdit(task)} disabled={busy}>
+            <button type="button" className={styles.button} onClick={() => onEdit(task)} disabled={busy || isPending}>
               Editar
             </button>
-            <button type="button" className={styles.button} onClick={() => setConfirming(true)} disabled={busy}>
+            <button type="button" className={styles.button} onClick={() => setConfirming(true)} disabled={busy || isPending}>
               Borrar
             </button>
           </>

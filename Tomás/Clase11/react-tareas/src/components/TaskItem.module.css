@@ -99,3 +99,8 @@
   font-weight: 600;
   margin: 0;
 }
+
+.pending {
+  opacity: 0.6;
+  border-style: dashed;
+}

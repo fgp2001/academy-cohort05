@@ -28,11 +28,33 @@ export function useTasks() {
     setAttempt((a) => a + 1);
   }
 
-  async function addTask(draft) {
-    const created = await createTask(draft);
-    setTasks((prev) => [...prev, created]);
-  }
+  // async function addTask(draft) {
+  //   const created = await createTask(draft);
+  //   setTasks((prev) => [...prev, created]);
+  // }
 
+  async function addTask(draft) {
+    const tempId = `temp-${Date.now()}`;
+    const optimisticTask = { ...draft, id: tempId, completed: false, pending: true }; 
+
+    // 1. Cambia la pantalla antes de que responda la API
+    setTasks((prev) => [...prev, optimisticTask]);  
+
+    try {
+      // 2. Espera la respuesta
+      const created = await createTask(draft);
+
+      // 3. Reemplaza la tarea temporal por la que devolvió la API
+      setTasks((prev) => prev.map((t) => (t.id === tempId ? created : t)));
+    } 
+    catch (err) {
+
+      // 4. Si falló, deshace: saca la tarea temporal
+      setTasks((prev) => prev.filter((t) => t.id !== tempId));
+      throw err;
+    }
+  }
+  
   async function toggleTask(id) {
     const task = tasks.find((t) => t.id === id);
     const updated = await updateTask(id, { completed: !task.completed });
