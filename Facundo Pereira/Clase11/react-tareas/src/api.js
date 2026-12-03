@@ -1,7 +1,7 @@
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function maybeFail(message) {
-    if (Math.random() < 0.2) {
+    if (Math.random() < 1) {
         throw new Error(message);
     }
 }

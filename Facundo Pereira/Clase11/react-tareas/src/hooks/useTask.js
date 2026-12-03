@@ -55,12 +55,35 @@ export default function useTasks() {
         setReloadKey((prev) => prev + 1);
     };
 
-    const addTask = async (draft) => {
-        const newTask = await createTask(draft);
+    async function addTask(draft) {
+        const tempId = `temp-${Date.now()}-${Math.random()}`;
 
-        setTasks((prevTasks) => [...prevTasks, newTask]);
+        const optimisticTask = {
+            id: tempId,
+            title: draft.title,
+            description: draft.description,
+            completed: false,
+        };
 
-        return newTask;
+        setTasks((prev) => [...prev, optimisticTask]);
+
+        try {
+            const created = await createTask(draft);
+
+            setTasks((prev) =>
+                prev.map((task) =>
+                    task.id === tempId ? created : task
+                )
+            );
+
+            return created;
+        } catch (error) {
+            setTasks((prev) =>
+                prev.filter((task) => task.id !== tempId)
+            );
+
+            throw error;
+        }
     };
 
     const updateTask = async (id, changes) => {
