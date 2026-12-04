@@ -14,6 +14,7 @@ export default function NewTaskForm({
   const [saving, setSaving] = useState(false);
   const inputRef = useRef(null);
   const id = useId();
+  const MAX_TITLE = 200;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -56,9 +57,13 @@ export default function NewTaskForm({
         className={styles.field}
         value={title}
         onChange={handleTitleChange}
+        maxLength={MAX_TITLE}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
       />
+      <p id={`${id}-count`} className={styles.counter}>
+        {title.length}/{MAX_TITLE}
+      </p>
       {error && <p id={`${id}-error`} className={styles.error} role="alert">{error}</p>}
 
       <label htmlFor={`${id}-description`} className={styles.label}>Descripción (opcional)</label>
