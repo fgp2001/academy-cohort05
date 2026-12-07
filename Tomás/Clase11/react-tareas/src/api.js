@@ -27,6 +27,9 @@ export async function createTask(draft) {
 
 export async function updateTask(id, changes) {
   await wait(800);
+  // if (id === 2) {
+  //   throw new Error("HTTP 500");
+  // }
   maybeFail();
   return { id, ...changes };
 }
