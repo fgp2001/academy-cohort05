@@ -2,9 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
-
-// import * as api from "./api";
-// window.api = api;
+import { PreferencesProvider } from "./context/PreferencesContext";
+import { TasksProvider } from "./context/TasksContext";
 
 const root = createRoot(
   document.getElementById('root'));
@@ -13,7 +12,11 @@ const root = createRoot(
 function mostrar(props = {}) {
   root.render(
     <StrictMode>
-      <App {...props} />
+      <PreferencesProvider>
+        <TasksProvider>
+          <App {...props} />
+        </TasksProvider>
+      </PreferencesProvider>
     </StrictMode>,
   );
 }

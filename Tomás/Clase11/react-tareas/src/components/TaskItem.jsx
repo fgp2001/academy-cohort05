@@ -1,10 +1,12 @@
 import { useState } from "react";
 import styles from "./TaskItem.module.css";
+import { usePreferences } from "../context/PreferencesContext";
 
 export default function TaskItem({ task, onToggle, onEdit, onRemove, variant = "default" }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const { compact } = usePreferences();
 
   async function handleToggle() {
     setBusy(true);
@@ -34,7 +36,7 @@ export default function TaskItem({ task, onToggle, onEdit, onRemove, variant = "
   const className = [
     styles.item,
     task.completed && styles.completed,
-    variant === "compact" && styles.compact
+    (compact || variant === "compact") && styles.compact
   ]
     .filter(Boolean)
     .join(" ");

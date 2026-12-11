@@ -6,7 +6,7 @@ import Panel from "./Panel";
 import TaskSummary from "./TaskSummary";
 import TaskItem from "./TaskItem";
 import "./TaskPage.css";
-import { useTasks } from "../hooks/useTasks";
+import { useTasksContext } from "../context/TasksContext";
 import NewTaskForm from "./NewTaskForm";
 
 const FILTERS = [
@@ -16,7 +16,7 @@ const FILTERS = [
 ];
 
 export default function TaskPage({ titulo, subtitulo, conAyuda }) {
-  const { tasks, loading, error, reload, toggleTask, addTask, editTask, removeTask } = useTasks();
+  const { tasks, loading, error, reload, toggleTask, addTask, editTask, removeTask } = useTasksContext();
   const [seconds, setSeconds] = useState(0);
   const [filter, setFilter] = useState("all"); // "all" | "pending" | "done"
   const [query, setQuery] = useState("");
