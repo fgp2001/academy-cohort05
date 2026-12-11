@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePreferences } from "../context/PreferencesContext";
 import styles from "./TaskItem.module.css";
 
 export default function TaskItem({
@@ -9,7 +10,7 @@ export default function TaskItem({
     onEdit,
     onDelete
 }) {
-
+    const { compact } = usePreferences();
     const [isToggling, setIsToggling] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
@@ -43,15 +44,15 @@ export default function TaskItem({
 
     const isBusy = isToggling || isDeleting;
 
+    const className = [
+        styles["task-item"],
+        task.completed && styles["task-item--completed"],
+        compact && styles.compact
+    ].filter(Boolean).join(" ");
+
 
     return (
-        <div
-            className={`
-                ${styles["task-item"]}
-                ${task.completed ? styles["task-item--completed"] : ""}
-                ${variant === "compact" ? styles.compact : ""}
-            `}
-        >
+        <div className={className}>
             <p className={styles["task-item__title"]}>
                 {label}: {task.title}
             </p>

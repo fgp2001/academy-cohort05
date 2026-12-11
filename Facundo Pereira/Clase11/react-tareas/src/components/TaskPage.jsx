@@ -4,15 +4,23 @@ import Panel from "./Panel"
 import TaskList from "./TaskList";
 import TaskSummary from "./TaskSummary"
 import { useState, useEffect } from "react";
-import useTasks from "../hooks/useTask.js";
+import { useTasksContext } from "../context/TasksContext.jsx";
 import NewTaskForm from "./NewTaskForm.jsx";
 
 export default function TaskPage({ titulo, conAyuda }) {
 
-    const { tasks, loading, error, toggleTask, reload, addTask, updateTask, removeTask } = useTasks();
+    const {
+    tasks,
+    loading,
+    error,
+    toggleTask,
+    reload,
+    addTask,
+    updateTask,
+    removeTask
+} = useTasksContext();
     const [filter, setFilter] = useState("all");
     const [search, setSearch] = useState("");
-    const [seconds, setSeconds] = useState(0);
     const [editingTask, setEditingTask] = useState(null);
 
 
@@ -29,15 +37,6 @@ export default function TaskPage({ titulo, conAyuda }) {
         document.title = `${pending} pendientes · Tareas`;
     }, [pending]);
 
-    useEffect(() => {
-        const id = setInterval(() => {
-            setSeconds((s) => s + 1);
-        }, 1000)
-
-
-        return () => clearInterval(id);
-
-    }, []);
     let content;
 
     if (loading) {
@@ -140,7 +139,7 @@ export default function TaskPage({ titulo, conAyuda }) {
 
     return (
         <main className="task-page">
-            <TaskHeader title={titulo} subtitle={`Actualizado hace ${seconds} s`} />
+            <TaskHeader title={titulo} subtitle={`Actualizado hace  s`} />
 
             <div className="task-page-layout">
                 <Panel title="Todas las tareas">

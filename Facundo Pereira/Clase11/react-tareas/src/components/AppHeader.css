@@ -1,0 +1,14 @@
+
+.app-header {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.app-header p {
+    margin: 0;
+}

@@ -1,15 +1,27 @@
+import { usePreferences } from "../context/PreferencesContext";
 import "./TaskHeader.css"
 
-export default function TaskHeader({ title, subtitle }) {
+
+export default function TaskHeader({ title, subtitle="Mis tareas" }) {
+    const { theme, compact, toggleTheme, toggleCompact } = usePreferences();
+
     return (
-        <div className="task-header">
+        <header className="task-header">
             <div>
                 <h1 className="task-header__title">{title}</h1>
                 <h3>{subtitle}</h3>
             </div>
 
-            <button>+ Nueva Tarea</button>
-        </div>
+            <div className="task-header__preferences">
+                <button type="button" onClick={toggleTheme}>
+                    {theme === "light" ? "Modo oscuro" : "Modo claro"}
+                </button>
+
+                <button type="button" onClick={toggleCompact}>
+                    {compact ? "Desactivar compacto" : "Activar compacto"}
+                </button>
+            </div>
+        </header>
     );
 
     //0: No TaskHeader, No cambia DOM.
