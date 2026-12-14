@@ -1,19 +1,32 @@
 import "./TaskHeader.css";
-
-//let renders = 0;
+import { usePreferences } from "../stores/preferences";
 
 export default function TaskHeader({ title, subtitle }) {
+  const theme = usePreferences((s) => s.theme);
+  const compact = usePreferences((s) => s.compact);
+  const toggleTheme = usePreferences((s) => s.toggleTheme);
+  const toggleCompact = usePreferences((s) => s.toggleCompact);
+  const resetPreferences = usePreferences((s) => s.resetPreferences);
   let renders = 0;
   renders++;
+
   return (
     <header className="task-header">
       <div>
-        <h1 className="task-header__title">{title} (#{renders})</h1>
-        <h2 className="task-header__subtitle">{subtitle} (#{renders + 1})</h2>
+        <h1 className="task-header__title">{title} (render #{renders})</h1>
+        <h2 className="task-header__subtitle">{subtitle} (render #{renders + 1})</h2>
       </div>
-      {/*<button type="button" className="task-header__button">
-        Nueva tarea
-      </button> */}
+      <div className="task-header__toggles">
+        <button type="button" aria-pressed={theme === "dark"} onClick={toggleTheme}>
+          Modo oscuro
+        </button>
+        <button type="button" aria-pressed={compact} onClick={toggleCompact}>
+          Modo compacto
+        </button>
+        <button type="button" onClick={resetPreferences}>
+          Restablecer
+        </button>
+      </div>
     </header>
   );
 }
