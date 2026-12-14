@@ -37,6 +37,31 @@ Comprobación: al cambiar el tema no se pinta ningún TaskItem; al cambiar el mo
  
 Conclusión: con Context, TaskItem se renderiza al cambiar el tema aunque solo usa compact; con Zustand, el selector hace que solo escuche compact.
  
+## Tarea: qué cambió en los re-renders respecto de Context
+ 
+Comparando la lista de la clase 27 (Context) con la de hoy (Zustand):
+ 
+- **Al cambiar el tema**, con Context se renderizaban TaskHeader y todos los TaskItem. Con Zustand se renderizan solo ThemeSync y TaskHeader: ningún TaskItem.
+- **Al cambiar el modo compacto**, en los dos casos se renderizan TaskHeader y todos los TaskItem, porque los dos usan compact.
+ 
+**Por qué:** con Context, useContext entrega el value entero y no hay selectores. Cualquier cambio en el value (tema o modo compacto) vuelve a renderizar a todos los que leen el contexto, aunque usen solo una parte. Con Zustand, cada componente se suscribe con un selector y solo se renderiza si cambia el valor que devuelve. TaskItem lee usePreferences((s) => s.compact): al cambiar el tema su selector devuelve lo mismo, así que no se renderiza.
+ 
+Un detalle que apareció al medir: si App leyera theme para aplicar el tema, al cambiarlo App se volvería a renderizar con todos sus hijos, y los TaskItem se pintarían igual (no por el store, sino porque se renderiza el padre). Por eso el efecto del tema está en ThemeSync, un componente que no tiene hijos.
+ 
+## Preguntas de la clase
+ 
+**01. ¿Dónde vive el estado ahora? ¿Quién importa el store?**
+Vive en un módulo de JavaScript, src/stores/preferences.js, fuera de React y sin Provider. Lo importan los componentes que lo usan: TaskHeader (theme, compact y las acciones), TaskItem (compact) y ThemeSync (theme). TaskPage, TaskList y App no lo importan.
+ 
+**02. ¿Qué guardó persist y qué no?**
+Guardó el state, theme y compact, como JSON en localStorage bajo la clave "kopius-preferences". No guardó las acciones (toggleTheme, toggleCompact, resetPreferences), porque las funciones no se pueden pasar a JSON; se vuelven a crear al cargar el store.
+ 
+**03. ¿Dónde usarías getState y dónde no?**
+Lo usaría fuera de los componentes (en un test, una utilidad o api.js) o para leer un valor puntual dentro de un handler, por ejemplo al exportar las tareas con el compact actual. No lo usaría en el render de un componente: getState no suscribe, así que el componente no se actualizaría cuando el valor cambie. En el render va el hook con un selector.
+ 
+**04. ¿Qué cambió en los re-renders al cambiar el tema? ¿Por qué?**
+Con Context se renderizaban TaskHeader y todos los TaskItem; con Zustand solo ThemeSync y TaskHeader. Los TaskItem dejaron de renderizarse porque leen compact con un selector, y al cambiar el tema ese valor no cambia. Con Context no había selectores: useContext entregaba el value entero.
+ 
 ## Context vs. Zustand
  
 | | Context | Zustand |
