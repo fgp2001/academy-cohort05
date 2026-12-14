@@ -1,5 +1,7 @@
 import { useState } from "react";
 import styles from "./TaskItem.module.css";
+import { usePreferencesStore } from "../stores/preferences";
+
 
 export default function TaskItem({
     task,
@@ -9,6 +11,7 @@ export default function TaskItem({
     onEdit,
     onDelete
 }) {
+    const compact = usePreferencesStore((state) => state.compact);
 
     const [isToggling, setIsToggling] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -49,7 +52,7 @@ export default function TaskItem({
             className={`
                 ${styles["task-item"]}
                 ${task.completed ? styles["task-item--completed"] : ""}
-                ${variant === "compact" ? styles.compact : ""}
+                ${compact ? styles.compact : ""}
             `}
         >
             <p className={styles["task-item__title"]}>

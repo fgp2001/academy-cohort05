@@ -1,6 +1,14 @@
 import "./TaskHeader.css"
+import { usePreferencesStore } from "../stores/preferences";
 
 export default function TaskHeader({ title, subtitle }) {
+    const theme = usePreferencesStore((state) => state.theme);
+    const toggleTheme = usePreferencesStore((state) => state.toggleTheme);
+
+    const compact = usePreferencesStore((state) => state.compact);
+    const toggleCompact = usePreferencesStore((state) => state.toggleCompact);
+
+    const resetPreferences = usePreferencesStore((state) => state.resetPreferences);
     return (
         <div className="task-header">
             <div>
@@ -8,7 +16,19 @@ export default function TaskHeader({ title, subtitle }) {
                 <h3>{subtitle}</h3>
             </div>
 
-            <button>+ Nueva Tarea</button>
+            <div className="task-header__actions">
+                <button type="button" onClick={toggleTheme}>
+                    {theme === "light" ? "Modo oscuro" : "Modo claro"}
+                </button>
+
+                <button type="button" onClick={toggleCompact}>
+                    {compact ? "Desactivar compacto" : "Activar compacto"}
+                </button>
+
+                <button type="button" onClick={resetPreferences}>
+                    Restablecer
+                </button>
+            </div>
         </div>
     );
 

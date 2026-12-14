@@ -27,9 +27,26 @@ html {
     --color-hover: #F8FAF8;
 }
 
+[data-theme="dark"] {
+    --color-background: #1B211F;
+    --color-surface: #252D29;
+    --color-text: #E8EDE9;
+    --color-muted: #A0AAA3;
+    --color-border: #3B4740;
+    --color-primary: #9BBDB0;
+    --color-primary-light: #34473E;
+    --color-accent: #D99572;
+    --color-hover: #303B35;
+}
+
+.app {
+    min-height: 100vh;
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
+
 body {
     margin: 0;
-    background-color: var(--color-background);
     color: var(--color-text);
     font-family: Arial, sans-serif;
 }

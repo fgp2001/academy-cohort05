@@ -12,7 +12,7 @@ export default function TaskPage({ titulo, conAyuda }) {
     const { tasks, loading, error, toggleTask, reload, addTask, updateTask, removeTask } = useTasks();
     const [filter, setFilter] = useState("all");
     const [search, setSearch] = useState("");
-    const [seconds, setSeconds] = useState(0);
+    //const [seconds, setSeconds] = useState(0);
     const [editingTask, setEditingTask] = useState(null);
 
 
@@ -29,7 +29,7 @@ export default function TaskPage({ titulo, conAyuda }) {
         document.title = `${pending} pendientes · Tareas`;
     }, [pending]);
 
-    useEffect(() => {
+    /*useEffect(() => {
         const id = setInterval(() => {
             setSeconds((s) => s + 1);
         }, 1000)
@@ -37,7 +37,7 @@ export default function TaskPage({ titulo, conAyuda }) {
 
         return () => clearInterval(id);
 
-    }, []);
+    }, []);*/
     let content;
 
     if (loading) {
@@ -140,7 +140,7 @@ export default function TaskPage({ titulo, conAyuda }) {
 
     return (
         <main className="task-page">
-            <TaskHeader title={titulo} subtitle={`Actualizado hace ${seconds} s`} />
+            <TaskHeader title={titulo} subtitle={`Actualizado hace  s`} />
 
             <div className="task-page-layout">
                 <Panel title="Todas las tareas">
