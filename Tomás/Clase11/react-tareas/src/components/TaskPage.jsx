@@ -6,7 +6,8 @@ import Panel from "./Panel";
 import TaskSummary from "./TaskSummary";
 import TaskItem from "./TaskItem";
 import "./TaskPage.css";
-import { useTasks } from "../hooks/useTasks";
+import { useShallow } from "zustand/react/shallow";
+import { useTasksStore } from "../stores/tasks";
 import NewTaskForm from "./NewTaskForm";
 
 const FILTERS = [
@@ -16,19 +17,27 @@ const FILTERS = [
 ];
 
 export default function TaskPage({ titulo, subtitulo, conAyuda }) {
-  const { tasks, loading, error, reload, toggleTask, addTask, editTask, removeTask } = useTasks();
+  const { tasks, loading, error, toggleTask, addTask, editTask, removeTask } = useTasksStore(
+    useShallow((s) => ({
+      tasks: s.tasks,
+      loading: s.loading,
+      error: s.error,
+      toggleTask: s.toggleTask,
+      addTask: s.addTask,
+      editTask: s.editTask,
+      removeTask: s.removeTask,
+    }))
+  );
+  const load = useTasksStore((s) => s.load);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+  
   const [seconds, setSeconds] = useState(0);
   const [filter, setFilter] = useState("all"); // "all" | "pending" | "done"
   const [query, setQuery] = useState("");
   const [editingTask, setEditingTask] = useState(null); // null = creando, una tarea = editando
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setSeconds((s) => s + 1);
-    }, 1000);
-
-    return () => clearInterval(id);
-  }, []);
 
   async function handleToggle(id) {
     await toggleTask(id);
@@ -89,7 +98,7 @@ export default function TaskPage({ titulo, subtitulo, conAyuda }) {
       <div className="pagina">
         <TaskHeader title={titulo} subtitle={subtitulo} />
         <p role="alert">No pudimos cargar las tareas.</p>
-        <button type="button" onClick={reload}>
+        <button type="button" onClick={load}>
           Reintentar
         </button>
       </div>
