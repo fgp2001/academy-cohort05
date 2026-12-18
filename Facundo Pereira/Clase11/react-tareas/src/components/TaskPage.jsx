@@ -4,12 +4,46 @@ import Panel from "./Panel"
 import TaskList from "./TaskList";
 import TaskSummary from "./TaskSummary"
 import { useState, useEffect } from "react";
-import useTasks from "../hooks/useTask.js";
 import NewTaskForm from "./NewTaskForm.jsx";
+import { useTasksStore } from "../stores/tasks.js";
+import { useShallow } from "zustand/react/shallow";
+
 
 export default function TaskPage({ titulo, conAyuda }) {
 
-    const { tasks, loading, error, toggleTask, reload, addTask, updateTask, removeTask } = useTasks();
+    const {
+        tasks,
+        loading,
+        error,
+        loadTasks,
+        toggleTask,
+        reload,
+        addTask,
+        updateTask,
+        removeTask
+    } = useTasksStore(
+        useShallow((state) => ({
+            tasks: state.tasks,
+            loading: state.loading,
+            error: state.error,
+            loadTasks: state.loadTasks,
+            toggleTask: state.toggleTask,
+            reload: state.reload,
+            addTask: state.addTask,
+            updateTask: state.updateTask,
+            removeTask: state.removeTask
+        }))
+    );
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        loadTasks(controller.signal);
+
+        return () => controller.abort();
+    }, [loadTasks]);
+
+
     const [filter, setFilter] = useState("all");
     const [search, setSearch] = useState("");
     //const [seconds, setSeconds] = useState(0);
