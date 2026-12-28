@@ -1,10 +1,10 @@
 import { useState } from "react";
 import styles from "./TaskItem.module.css";
+import { useSelector } from "react-redux";
 
 export default function TaskItem({
     task,
     label = "Tarea",
-    variant = "default",
     onToggleTask,
     onEdit,
     onDelete
@@ -14,6 +14,7 @@ export default function TaskItem({
     const [isDeleting, setIsDeleting] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [error, setError] = useState("");
+    const compact = useSelector((state) => state.preferences.compact);
 
     const handleToggle = async () => {
         setIsToggling(true);
@@ -49,7 +50,7 @@ export default function TaskItem({
             className={`
                 ${styles["task-item"]}
                 ${task.completed ? styles["task-item--completed"] : ""}
-                ${variant === "compact" ? styles.compact : ""}
+                ${compact ? styles.compact : ""}
             `}
         >
             <p className={styles["task-item__title"]}>
