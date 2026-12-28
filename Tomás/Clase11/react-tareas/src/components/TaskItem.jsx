@@ -1,7 +1,9 @@
 import { useState } from "react";
 import styles from "./TaskItem.module.css";
+import { useSelector } from "react-redux";
 
 export default function TaskItem({ task, onToggle, onEdit, onRemove, variant = "default" }) {
+  const compact = useSelector((state) => state.preferences.compact);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState("");
   const [confirming, setConfirming] = useState(false);
@@ -34,7 +36,7 @@ export default function TaskItem({ task, onToggle, onEdit, onRemove, variant = "
   const className = [
     styles.item,
     task.completed && styles.completed,
-    variant === "compact" && styles.compact
+    (compact || variant === "compact") && styles.compact,
   ]
     .filter(Boolean)
     .join(" ");

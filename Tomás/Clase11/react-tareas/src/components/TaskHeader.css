@@ -20,3 +20,9 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+.task-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

@@ -2,6 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import { Provider } from "react-redux";
+import { store } from "./store/index.js";
+import ThemeSync from "./components/ThemeSync.jsx";
 
 // import * as api from "./api";
 // window.api = api;
@@ -13,7 +16,10 @@ const root = createRoot(
 function mostrar(props = {}) {
   root.render(
     <StrictMode>
-      <App {...props} />
+      <Provider store={store}>
+        <ThemeSync />
+        <App {...props} />
+      </Provider>
     </StrictMode>,
   );
 }

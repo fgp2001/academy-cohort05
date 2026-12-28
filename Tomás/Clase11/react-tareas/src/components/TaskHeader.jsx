@@ -1,19 +1,42 @@
 import "./TaskHeader.css";
+import { useDispatch, useSelector } from "react-redux";
+import { toggleCompact, toggleTheme } from "../store/preferencesSlice.js";
 
 //let renders = 0;
 
 export default function TaskHeader({ title, subtitle }) {
   let renders = 0;
   renders++;
+
+  const theme = useSelector((state) => state.preferences.theme);
+  const compact = useSelector((state) => state.preferences.compact);
+  const dispatch = useDispatch();
+  
   return (
     <header className="task-header">
       <div>
         <h1 className="task-header__title">{title} (#{renders})</h1>
         <h2 className="task-header__subtitle">{subtitle} (#{renders + 1})</h2>
       </div>
-      {/*<button type="button" className="task-header__button">
-        Nueva tarea
-      </button> */}
+      <div className="task-header__actions">
+        <button
+          type="button"
+          className="task-header__button"
+          aria-pressed={theme === "dark"}
+          onClick={() => dispatch(toggleTheme())}
+        >
+          Modo oscuro
+        </button>
+
+        <button
+          type="button"
+          className="task-header__button"
+          aria-pressed={compact}
+          onClick={() => dispatch(toggleCompact())}
+        >
+          Modo compacto
+        </button>
+      </div>
     </header>
   );
 }
